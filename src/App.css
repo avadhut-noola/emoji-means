@@ -269,7 +269,7 @@ mark {
 .sky-toggle:active {
   cursor: grabbing;
 }
-.sky-toggle > span {
+.sky-toggle > :is(.sun, .moon) {
   position: absolute;
   inset: 0;
   display: grid;
@@ -288,14 +288,63 @@ mark {
 .sky-small {
   --size: 2.75rem;
 }
-.sky-small::after {
-  left: auto;
-  right: 0;
-  transform: none;
+/* The label is always visible, so nobody has to hover to learn that the sky is a button. */
+.sky-label {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.5rem 1.1rem;
+  border-radius: 99px;
+  background: var(--face);
+  color: var(--face-ink);
+  font-weight: 700;
+  white-space: pre;
+  transition: transform 0.16s var(--out);
 }
-.sky-small:hover::after,
-.sky-small:focus-visible::after {
+.sky-toggle:hover .sky-label {
+  transform: translateX(-50%) scale(1.06);
+}
+.sky-toggle:active .sky-label {
+  transform: translateX(-50%) scale(0.96);
+}
+.sky-nudge {
+  animation: nod 1.1s ease-in-out 2.4s 3;
+}
+.sky-nudge:hover {
+  animation: none;
+}
+@keyframes nod {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(-0.6rem); }
+}
+.sky-small {
+  display: flex;
+  align-items: center;
+  width: auto;
+  padding: 0 0.95rem 0 2.85rem;
+  border-radius: 99px;
+  background: var(--paper);
+}
+.sky-small > :is(.sun, .moon) {
+  right: auto;
+  width: var(--size);
+}
+.sky-small .sky-label,
+.sky-small:hover .sky-label,
+.sky-small:active .sky-label {
+  position: static;
   transform: none;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+}
+.sky-small .sky-label::first-letter {
+  text-transform: uppercase;
+}
+.sky-small .sky-verb {
+  display: none;
 }
 
 /* Hints: one chat bubble at a time */
@@ -610,6 +659,14 @@ mark {
 @media (max-width: 380px) {
   .bar {
     gap: 0.4rem;
+  }
+  .bar nav {
+    gap: 0.25rem;
+  }
+  .sky-small {
+    --size: 2.4rem;
+    height: 2.75rem;
+    padding: 0 0.7rem 0 2.35rem;
   }
   .wordmark {
     font-size: 1.15rem;

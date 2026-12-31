@@ -534,6 +534,16 @@ input[type="search"]::-webkit-search-cancel-button {
   .hero-sky .sky-toggle {
     --size: 3.9rem;
   }
+  .hero-sky .sky-label,
+  .hero-sky .sky-toggle:is(:hover, :active) .sky-label {
+    /* No room underneath on a phone, so the label sits beside the moon */
+    top: 50%;
+    left: auto;
+    right: calc(100% + 0.2rem);
+    transform: translateY(-50%);
+    padding: 0.4rem 0.7rem;
+    font-size: 0.95rem;
+  }
   .gravity {
     left: 50%;
     right: auto;

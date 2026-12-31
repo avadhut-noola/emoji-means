@@ -1,13 +1,14 @@
 import { useRef } from "react";
 import { useApp } from "../lib/AppState";
 import { useHints } from "../hints/HintsContext";
+import { canHover } from "../lib/prefs";
 import { pop } from "../lib/sound";
 
 /* Drag the sun down for night, drag the moon up for day. One CSS variable (--n, 0% day to 100% night)
    drives both faces and every colour on the page, so the whole sky tracks the hand. A click works too. */
 export default function SkyToggle({ size = "large" }) {
   const { theme, setTheme } = useApp();
-  const { complete } = useHints();
+  const { complete, done } = useHints();
   const drag = useRef(null);
   const swallowClick = useRef(false);
   const night = theme === "dark";
@@ -68,8 +69,7 @@ export default function SkyToggle({ size = "large" }) {
       role="switch"
       aria-checked={night}
       aria-label="Night mode"
-      className={`sky-toggle sky-${size}`}
-      data-tip={night ? "Drag up for day" : "Drag down for night"}
+      className={`sky-toggle sky-${size}${done.has("sky") ? "" : " sky-nudge"}`}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}
@@ -78,6 +78,10 @@ export default function SkyToggle({ size = "large" }) {
     >
       <span className="sun" aria-hidden="true">🌞</span>
       <span className="moon" aria-hidden="true">🌝</span>
+      <span className="sky-label" aria-hidden="true">
+        <span className="sky-verb">{canHover() ? "Click" : "Tap"} for </span>
+        {night ? "day" : "night"}
+      </span>
     </button>
   );
 }
