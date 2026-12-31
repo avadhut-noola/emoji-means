@@ -1,0 +1,323 @@
+.dict {
+  min-height: 100svh;
+  background: var(--field);
+}
+.dict .bar {
+  z-index: 22;
+}
+.dict-top {
+  position: sticky;
+  top: 0;
+  z-index: 21;
+  padding: 0.4rem var(--gutter) 0.9rem;
+  background: var(--field);
+}
+.dict-top label {
+  display: block;
+  font-weight: 700;
+}
+.dict-top input {
+  width: 100%;
+  padding: 0.1rem 0;
+  border: 0;
+  border-bottom: 4px solid var(--ink);
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  font: 400 clamp(1.7rem, 5.2vw, 4rem) / 1.25 var(--display);
+}
+.dict-top input:focus {
+  border-color: var(--bubble);
+}
+:root[data-theme="dark"] .dict-top input:focus {
+  border-color: var(--face);
+}
+.dict-top input::placeholder {
+  color: color-mix(in oklab, var(--ink-soft) 85%, var(--field));
+}
+.dict-tip {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+.filters button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 99px;
+  background: var(--paper);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.filters button span {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.filters button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--field);
+}
+.filters button[aria-pressed="true"] span {
+  color: inherit;
+}
+
+.dict-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding: 1.2rem var(--gutter) 6rem;
+}
+.dict-list h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.5rem;
+}
+.dict-list section + section,
+.keyboard {
+  margin-top: 2rem;
+}
+.keyboard:first-of-type {
+  margin-top: 0;
+}
+.keys-holder {
+  position: relative;
+}
+.keys-hint {
+  position: absolute;
+  left: 1rem;
+  top: 6.5rem;
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.7rem, 1fr));
+  gap: 0.35rem;
+}
+.key {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 0.9rem;
+  font: 2.1rem/1 var(--emoji);
+}
+.key > span {
+  transition: transform 0.12s ease-out;
+  pointer-events: none;
+}
+.key:hover {
+  z-index: 1;
+}
+.key:active > span {
+  transform: scale(0.85) !important;
+}
+.key[aria-pressed="true"] {
+  background: var(--face);
+}
+.key-label {
+  position: fixed;
+}
+
+.rows {
+  display: grid;
+  gap: 0.2rem;
+}
+.row {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  gap: 1rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 1.2rem;
+  text-align: left;
+}
+.row:hover {
+  background: var(--paper);
+}
+.row[aria-pressed="true"] {
+  background: var(--face);
+  color: var(--face-ink);
+}
+.row[aria-pressed="true"] mark {
+  background: none;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.row b {
+  display: block;
+  font-size: 1.12em;
+}
+.row-emoji {
+  font: 3rem/1.1 var(--emoji);
+  text-align: center;
+  transition: transform 0.4s var(--settle);
+}
+.row:hover .row-emoji {
+  transform: rotate(-8deg) scale(1.12);
+}
+.dict-note {
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+.dict-empty {
+  padding: 1rem 0 4rem;
+}
+.dict-empty-face {
+  font: 6rem/1.2 var(--emoji);
+}
+.dict-empty .btn,
+.dict-suggest {
+  margin-top: 1rem;
+}
+.dict-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.detail {
+  position: sticky;
+  top: 15.5rem;
+  align-self: start;
+  padding: 1.4rem 1.6rem 1.5rem;
+  border-radius: 2rem;
+  background: var(--paper);
+}
+.detail-face {
+  display: block;
+  font: clamp(6rem, 11vw, 9rem) / 1.1 var(--emoji);
+  transition: transform 0.45s var(--settle);
+}
+.detail-face:active {
+  transform: scale(1.12, 0.82);
+  transition-duration: 0.08s;
+}
+.detail-face > span {
+  display: inline-block;
+  transition: transform 0.12s ease-out;
+}
+.detail-pop {
+  display: inline-block;
+  animation: turn-up 0.5s var(--settle);
+}
+@keyframes turn-up {
+  from { transform: rotate(-120deg) scale(0.4); }
+}
+.detail h2 {
+  margin-top: 0.4rem;
+  font-size: 2rem;
+}
+.detail-meaning {
+  margin-top: 0.6rem;
+}
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.2rem;
+}
+.detail-actions .btn {
+  min-height: 2.75rem;
+  padding: 0 1.05rem;
+  color: var(--ink);
+}
+.detail-actions .btn:not(.btn-quiet) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.detail-drop {
+  position: relative;
+}
+.detail h3 {
+  margin-top: 1.3rem;
+  font-size: 1rem;
+}
+.detail-similar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin: 0.3rem 0 0 -0.4rem;
+}
+.detail-similar button {
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 0.8rem;
+  font: 1.8rem/1 var(--emoji);
+}
+.detail-similar button > span {
+  display: block;
+  transition: transform 0.4s var(--settle);
+}
+.detail-similar button:hover > span {
+  transform: scale(1.25) rotate(-8deg);
+}
+.detail-code {
+  margin-top: 0.9rem;
+  color: var(--ink-soft);
+}
+.detail-code code {
+  font: inherit;
+}
+.detail-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--field);
+}
+
+@media (max-height: 860px) and (min-width: 900px) {
+  /* Short windows: let the search scroll away so the open emoji always fits. */
+  .dict-top {
+    position: static;
+  }
+  .detail {
+    top: 1rem;
+  }
+}
+@media (max-width: 899px) {
+  .dict-body {
+    grid-template-columns: 1fr;
+    padding-bottom: 26rem;
+  }
+  .detail {
+    position: fixed;
+    z-index: 30;
+    inset: auto 0 0;
+    max-height: 72svh;
+    overflow-y: auto;
+    border-radius: 2rem 2rem 0 0;
+    animation: sheet 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  @keyframes sheet {
+    from { transform: translateY(100%); }
+  }
+  .detail-face {
+    font-size: 5rem;
+  }
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .dict-tip {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .row {
+    grid-template-columns: 3rem 1fr;
+    padding-inline: 0.4rem;
+  }
+  .row-emoji {
+    font-size: 2.4rem;
+  }
+}

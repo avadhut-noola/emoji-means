@@ -2,19 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="shortcut icon" href="favicon_io/favicon-32x32.png" type="image/x-icon">
+    <link rel="shortcut icon" href="/favicon_io/favicon-32x32.png" type="image/png">
     <script>
-      // Get saved theme from localStorage or use dark as default
-      const savedTheme = localStorage.getItem("theme") || "dark";
-      // Apply theme to both document element and body
-      document.documentElement.setAttribute("data-theme", savedTheme);
-      document.body.setAttribute("data-theme", savedTheme);
+      // Set the theme before first paint. Dark is the default. The body doesn't exist yet, so only touch <html>.
+      let theme = "dark";
+      try {
+        if (localStorage.getItem("theme") === "light") theme = "light";
+      } catch {}
+      document.documentElement.setAttribute("data-theme", theme);
     </script>
-    <title>EmojiMeans</title>
+    <title>EmojiMeans: what does that emoji mean?</title>
+    <meta name="description" content="Search emojis by feeling, name or meaning. Then throw them around." />
+    <meta property="og:title" content="What does 🙃 mean?" />
+    <meta property="og:description" content="Search emojis by feeling, name or meaning. Then throw them around." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://emoji-means.vercel.app/" />
   </head>
   <body>
     <div id="root"></div>
