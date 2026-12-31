@@ -1,17 +1,16 @@
-/* Synthesised blips, so there are no audio files to download. Silent until the visitor turns sound on. */
+/* Synthesised blips, so there are no audio files to download. On by default, but browsers only allow audio
+   after a click, tap or key press, so the audio context is created by the first sound someone causes. */
 let ctx = null;
-let enabled = false;
+let enabled = true;
 
 export function setSound(on) {
   enabled = on;
-  if (on) {
-    ctx ??= new AudioContext();
-    ctx.resume();
-  }
 }
 
 function tone({ from, to = from, length = 0.09, gain = 0.12, type = "sine", delay = 0 }) {
-  if (!enabled || !ctx) return;
+  if (!enabled) return;
+  ctx ??= new AudioContext();
+  if (ctx.state === "suspended") ctx.resume();
   const t = ctx.currentTime + delay;
   const osc = ctx.createOscillator();
   const amp = ctx.createGain();

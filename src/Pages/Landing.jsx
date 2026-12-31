@@ -205,7 +205,7 @@ export default function Landing() {
                 </button>
                 <Hint id="disco" side="right" />
               </span>
-              <p>Lights, and a pile that can&apos;t stand still. Turn sound on for the beat. <span className="shortcut">Shortcut: <kbd>D</kbd></span></p>
+              <p>Lights, a beat, and a pile that can&apos;t stand still. <span className="shortcut">Shortcut: <kbd>D</kbd></span></p>
             </div>
           </div>
         </div>

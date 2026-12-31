@@ -28,7 +28,7 @@ function Shell() {
   const [asked, setAsked] = useState(() => findByEmoji("🙃"));
   const [stamping, setStamping] = useState(false);
   const [disco, setDisco] = useState(false);
-  const [sound, setSoundOn] = useState(false);
+  const [sound, setSoundOn] = useState(() => load("sound", true));
   const [recents, setRecents] = useState(() => load("recents", []));
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(0);
@@ -67,6 +67,11 @@ function Shell() {
     },
     [complete, say]
   );
+
+  useEffect(() => {
+    setSound(sound);
+    save("sound", sound);
+  }, [sound]);
 
   const toggleSound = useCallback(() => {
     setSound(!sound);
