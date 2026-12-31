@@ -544,6 +544,15 @@ input[type="search"]::-webkit-search-cancel-button {
     padding: 0.4rem 0.7rem;
     font-size: 0.95rem;
   }
+  .hero-sky .hint-left {
+    /* The label is on the left here, so the hint opens underneath instead of on top of it */
+    top: calc(100% + 0.6rem);
+    right: 0;
+    transform: none;
+  }
+  .hero-sky .hint-left .hint-bubble {
+    border-radius: 1.3rem 0.3rem 1.3rem 1.3rem;
+  }
   .gravity {
     left: 50%;
     right: auto;
