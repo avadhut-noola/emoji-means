@@ -1,65 +1,139 @@
-import './App.css'
-import Entry from './Components/Entry'
-import EmojiSearch from './Components/EmojiSearch';
-import React, { useState, useEffect } from "react";
-import ThemeToggle from "./Components/ThemeToggle";
-import CategorizeEmoji from "./Components/CategorizeEmoji";
+import "./App.css";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { AppState } from "./lib/AppState";
+import { findByEmoji } from "./lib/emojis";
+import { load, save } from "./lib/prefs";
+import { chime, setSound } from "./lib/sound";
+import HintsProvider from "./hints/HintsProvider";
+import { useHints } from "./hints/HintsContext";
+import Landing from "./Pages/Landing";
+import Dictionary from "./Pages/Dictionary";
+import StampMode from "./Components/StampMode";
+import Disco from "./Components/Disco";
 
-function App() {
-  // Load theme from localStorage or default to "dark"
-  const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "dark");
-  // Lift the category state up to App
-  const [selectedCategory, setSelectedCategory] = useState("All");
+// The theme used to be saved as a bare word, so read that format too.
+const savedTheme = () => {
+  try {
+    return localStorage.getItem("theme") === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+};
+
+function Shell() {
+  const { complete } = useHints();
+  const { pathname } = useLocation();
+  const [theme, setTheme] = useState(savedTheme);
+  const [asked, setAsked] = useState(() => findByEmoji("🙃"));
+  const [stamping, setStamping] = useState(false);
+  const [disco, setDisco] = useState(false);
+  const [sound, setSoundOn] = useState(false);
+  const [recents, setRecents] = useState(() => load("recents", []));
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef(0);
 
   useEffect(() => {
-    // Apply theme to both body and documentElement
-    document.body.setAttribute("data-theme", theme);
-    document.documentElement.classList.remove("light", "dark");
-    document.documentElement.classList.add(theme);
     document.documentElement.setAttribute("data-theme", theme);
-
-    // Save to localStorage
-    localStorage.setItem("theme", theme);
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      /* the theme lasts for this visit only */
+    }
   }, [theme]);
 
-  // Function to toggle theme
-  const toggleTheme = () => {
-    setTheme(theme === "light" ? "dark" : "light");
-    console.log("Theme switched to:", theme); // Debugging check
-  };
+  const say = useCallback((text) => {
+    clearTimeout(toastTimer.current);
+    setToast(text);
+    toastTimer.current = setTimeout(() => setToast(null), 2200);
+  }, []);
+
+  const copy = useCallback(
+    async (entry) => {
+      try {
+        await navigator.clipboard.writeText(entry.emoji);
+      } catch {
+        say("Your browser blocked copying. Select the emoji and copy it by hand.");
+        return false;
+      }
+      if (entry.slug) setRecents((prev) => {
+        const next = [entry.slug, ...prev.filter((s) => s !== entry.slug)].slice(0, 12);
+        save("recents", next);
+        return next;
+      });
+      say(`Copied ${entry.emoji}`);
+      complete("copy");
+      return true;
+    },
+    [complete, say]
+  );
+
+  const toggleSound = useCallback(() => {
+    setSound(!sound);
+    if (!sound) chime();
+    setSoundOn(!sound);
+  }, [sound]);
+
+  const startStamping = useCallback(() => {
+    setStamping(true);
+    complete("stamp");
+  }, [complete]);
+
+  const toggleDisco = useCallback(() => {
+    setDisco((d) => !d);
+    complete("disco");
+  }, [complete]);
+
+  useEffect(() => {
+    const onKey = (ev) => {
+      if (ev.key === "Escape") {
+        setStamping(false);
+        setDisco(false);
+        return;
+      }
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest?.("input, textarea, select, dialog")) return;
+      if (ev.key.toLowerCase() === "s") startStamping();
+      if (ev.key.toLowerCase() === "d") toggleDisco();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [startStamping, toggleDisco]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    setStamping(false);
+  }, [pathname]);
+
+  const value = useMemo(
+    () => ({
+      theme, setTheme, asked, setAsked, stamping, setStamping, startStamping,
+      disco, setDisco, toggleDisco, sound, toggleSound, recents, copy, say,
+    }),
+    [theme, asked, stamping, startStamping, disco, toggleDisco, sound, toggleSound, recents, copy, say]
+  );
 
   return (
-    <>
-      <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
-
-      <h1 className="main-title"> <span> EmojiMeans </span> </h1>
-      <p className="credit">
-        Created by <a href="https://www.linkedin.com/in/avadhut-noola/" target="_blank">Avadhut Noola</a> ❤️
-      </p>
-      
-      {/* Create a wrapper for filter and search controls */}
-      <div className="emoji-controls">
-        {/* Extract just the category filter from CategorizeEmoji */}
-        <div className="category-select-wrapper">
-          <CategorizeEmoji 
-            showEmojiList={false}
-            selectedCategory={selectedCategory}
-            setSelectedCategory={setSelectedCategory}
-          />
-        </div>
-        
-        {/* Search component */}
-        <EmojiSearch />
+    <AppState.Provider value={value}>
+      <div className="page">
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/search" element={<Dictionary />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        <StampMode key={pathname} />
       </div>
-      
-      {/* Emoji list display */}
-      <CategorizeEmoji 
-        showFilterControls={false}
-        selectedCategory={selectedCategory}
-        setSelectedCategory={setSelectedCategory}
-      />
-    </>
-  )
+      <Disco />
+      <div className="toast" role="status" data-show={Boolean(toast)}>
+        {toast}
+      </div>
+    </AppState.Provider>
+  );
 }
 
-export default App;
+export default function App() {
+  return (
+    <HintsProvider>
+      <Shell />
+    </HintsProvider>
+  );
+}
